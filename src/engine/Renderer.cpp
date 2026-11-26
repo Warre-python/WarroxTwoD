@@ -7,7 +7,7 @@
 Renderer::Renderer(const Window& window) : window(window) {
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    glEnable(GL_DEPTH_TEST); // Don't forget depth testing for 3D/layers!
+    glEnable(GL_DEPTH_TEST); 
 }
 
 Renderer::~Renderer() {
@@ -18,7 +18,12 @@ void Renderer::clear() {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 }
 
-// Single, clean submit function using smart pointers and Material
+void Renderer::beginScene(const glm::mat4& view, const glm::mat4& projection) {
+    m_ViewMatrix = view;
+    m_ProjectionMatrix = projection;
+}
+
+
 void Renderer::submit(std::shared_ptr<Mesh> mesh, std::shared_ptr<Material> material, const glm::mat4& transform) {
     if (!mesh || !material) return;
 
@@ -31,27 +36,21 @@ void Renderer::submit(std::shared_ptr<Mesh> mesh, std::shared_ptr<Material> mate
 }
 
 void Renderer::render() {
-    // 1. Loop through all submitted commands and draw them
     for (const auto& command : renderQueue) {
         if (!command.mesh || !command.material || !command.material->shader) continue;
 
-        // Bind the material (activates shader, binds textures, sets material uniforms)
         command.material->bind();
 
-        // Pass transformation matrices to the shader
+        // Pass the actual camera matrices to the shader instead of hardcoded identity matrices
         command.material->shader->setMat4("model", command.transform);
-        command.material->shader->setMat4("view", glm::mat4(1.0f));       // Replace with your camera view matrix later
-        command.material->shader->setMat4("projection", glm::mat4(1.0f)); // Replace with your projection matrix later
+        command.material->shader->setMat4("view", m_ViewMatrix);
+        command.material->shader->setMat4("projection", m_ProjectionMatrix);
 
-        // Bind mesh and draw
         command.mesh->bind();
         glDrawElements(GL_TRIANGLES, command.mesh->getIndexCount(), GL_UNSIGNED_INT, 0);
         command.mesh->unbind();
     }
 
-    // 2. Clear the queue for the next frame
     renderQueue.clear();
-
-    // 3. Swap buffers
     glfwSwapBuffers(glfwGetCurrentContext());
 }

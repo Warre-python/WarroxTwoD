@@ -24,32 +24,28 @@ Game::~Game() {
 }
 
 void Game::init() {
-    //  position          uv
-    std::vector<float> vertices = {
-        -1.0f,  1.0f,     0.0f, 1.0f,
-        -1.0f, -1.0f,     0.0f, 0.0f,
-         1.0f, -1.0f,     1.0f, 0.0f,
-         1.0f,  1.0f,     1.0f, 1.0f
-    };
-
-    std::vector<unsigned int> indices = { 0, 1, 2, 0, 2, 3 };
+    
 
     // Let AssetManager own the mesh, or manage it via shared_ptr
-    auto mesh = std::make_shared<Mesh>();
-    mesh->setupMesh(vertices, indices);
+    auto mesh = createTileMesh(20, 256, 256, 16);
+    
 
     // 2. Load Shaders & Textures from AssetManager
     AssetManager::GetInstance().addShader("default", RESOURCES_PATH "shaders/default.glsl");
-    AssetManager::GetInstance().addTexture("coin", RESOURCES_PATH "assets/sprites/coin.png");
+    AssetManager::GetInstance().addTexture("world", RESOURCES_PATH "assets/sprites/world_tileset.png");
 
     auto shader = AssetManager::GetInstance().getShader("default");
-    auto texture = AssetManager::GetInstance().getTexture("coin");
+    auto texture = AssetManager::GetInstance().getTexture("world");
+
+   
 
     // 3. Create the Material using shared pointers
     auto material = std::make_shared<Material>(shader, texture);
 
     // 4. Push into your vector safely
-    objects.push_back(GameObject(mesh, material));
+    auto gameObject = std::make_shared<GameObject>(mesh, material);
+    gameObject->transform.setScale(100.0f);
+    scene.addObject(gameObject);
 }
 void Game::run() {
     
@@ -82,16 +78,50 @@ void Game::update() {
     std::string titleText = "WarroxTwoD - FPS: " + std::to_string(static_cast<int>(fps));
     window.set_title(titleText);
 
-    for (GameObject& object : objects) {
-        object.update(dt);
-    }
+    scene.update(dt);
 }
 
 void Game::render() {
     renderer.clear();
 
-    for (auto& object : objects) {
-        object.render(&renderer);
-    }
-    renderer.render();
+    scene.render(&renderer);
+}
+
+inline std::shared_ptr<Mesh> Game::createTileMesh(int tileIndex, int imageWidth, int imageHeight, int tileSize) {
+    int numColumns = imageWidth / tileSize;
+    int numRows = imageHeight / tileSize;
+
+    int adjustedIndex = tileIndex - 1;
+    int col = adjustedIndex % numColumns;
+    int row = adjustedIndex / numColumns;
+
+    float uSize = 1.0f / static_cast<float>(numColumns);
+    float vSize = 1.0f / static_cast<float>(numRows);
+
+    float uMin = col * uSize;
+    float uMax = (col + 1) * uSize;
+
+    // Invert V coordinates: OpenGL origin is bottom-left, image files start top-left
+    float vMin = 1.0f - ((row + 1) * vSize);
+    float vMax = 1.0f - (row * vSize);
+
+    
+
+    std::vector<float> vertices = {
+        // positions      // uv coordinates
+        -0.5f,  0.5f,     uMin, vMax, // Top-Left
+        -0.5f, -0.5f,     uMin, vMin, // Bottom-Left
+         0.5f, -0.5f,     uMax, vMin, // Bottom-Right
+         0.5f,  0.5f,     uMax, vMax  // Top-Right
+    };
+
+    std::vector<unsigned int> indices = {
+        0, 1, 2,
+        0, 2, 3
+    };
+
+    auto mesh = std::make_shared<Mesh>();
+    mesh->setupMesh(vertices, indices);
+
+    return mesh;
 }

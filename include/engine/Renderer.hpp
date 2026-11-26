@@ -22,6 +22,8 @@ public:
     ~Renderer();
     void clear();
 
+    void beginScene(const glm::mat4& view, const glm::mat4& projection);
+
     void submit(std::shared_ptr<Mesh> mesh, std::shared_ptr<Material> material, const glm::mat4& transform);
     
     void render();
@@ -29,4 +31,6 @@ public:
 private:
     const Window& window;
     std::vector<RenderCommand> renderQueue;
+    glm::mat4 m_ViewMatrix = glm::mat4(1.0f);
+    glm::mat4 m_ProjectionMatrix = glm::mat4(1.0f);
 };

@@ -5,6 +5,10 @@
 #include "engine/AssetManager.hpp"
 #include <vector>
 #include "engine/GameObject.hpp"
+#include "engine/Scene.hpp"
+#include <memory>
+#include <glm/glm.hpp>
+#include "engine/Mesh.hpp"
 
 class Game {
 public:
@@ -14,6 +18,9 @@ public:
 	void run();
 	void update();
 	void render();
+
+	std::shared_ptr<Mesh> createTileMesh(int tileIndex, int imageWidth, int imageHeight, int tileSize = 16);
+
 private:
 	float dt = 0.0f;
 	float lastFrameTime = 0.0f;
@@ -21,5 +28,5 @@ private:
 
 	Window window;
 	Renderer renderer;
-	std::vector<GameObject> objects;
+	Scene scene = Scene();
 };
