@@ -16,6 +16,7 @@ public:
     std::shared_ptr<Mesh> mesh;
     std::shared_ptr<Material> material;
 
+    virtual void init();
     virtual void update(float dt);
     virtual void render(Renderer* renderer);
 };

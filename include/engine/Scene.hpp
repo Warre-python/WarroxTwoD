@@ -16,8 +16,8 @@ public:
 
     virtual void init();
 
-    void update(float dt);
-    void render(Renderer* renderer);
+    virtual void update(float dt);
+    virtual void render(Renderer* renderer);
 
 private:
     std::vector<std::shared_ptr<GameObject>> objects;

@@ -47,7 +47,10 @@ void Game::run() {
         // 2. Poll all OS events (CRITICAL)
         glfwPollEvents();
 
-        // 3. Update game logic
+        // 3. Update Input state (must happen after glfwPollEvents)
+        Input::update();
+
+        // 4. Update game logic
         update();
 
         // 4. Render frame

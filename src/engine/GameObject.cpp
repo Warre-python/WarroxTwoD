@@ -6,6 +6,10 @@ GameObject::GameObject(std::shared_ptr<Mesh> mes, std::shared_ptr<Material> mat)
 	
 }
 
+void GameObject::init() {
+
+}
+
 
 void GameObject::update(float dt) {
 	

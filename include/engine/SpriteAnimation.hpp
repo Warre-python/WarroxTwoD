@@ -11,6 +11,7 @@ private:
     bool loop;
 
 public:
+    SpriteAnimation() = default; // Add this if missing
     SpriteAnimation(int start, int end, float duration, bool shouldLoop = true)
         : startFrame(start), endFrame(end), currentFrame(start),
         frameDuration(duration), elapsedTime(0.0f), loop(shouldLoop) {
