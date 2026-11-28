@@ -8,9 +8,9 @@
 
 class GameObject {
 public:
-    // Accept shared pointers instead of raw pointers
+   
     GameObject(std::shared_ptr<Mesh> mes, std::shared_ptr<Material> mat);
-    virtual ~GameObject() = default; // Use default destructor if smart pointers handle cleanup
+    virtual ~GameObject() = default; 
 
     Transform transform;
     std::shared_ptr<Mesh> mesh;

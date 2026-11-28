@@ -28,6 +28,8 @@ public:
     
     void render();
 
+    const Window& getWindow() const { return window; }
+
 private:
     const Window& window;
     std::vector<RenderCommand> renderQueue;

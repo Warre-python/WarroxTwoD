@@ -1,6 +1,12 @@
 #include "engine/Scene.hpp"
 
-Scene::Scene() {}
+Scene::Scene() {
+
+}
+
+void Scene::init() {
+    
+}
 
 void Scene::addObject(std::shared_ptr<GameObject> object) {
     objects.push_back(object);
@@ -13,10 +19,12 @@ void Scene::update(float dt) {
 }
 
 void Scene::render(Renderer* renderer) {
-    // 1. Send camera matrices to the renderer at the start of the scene render
-    // (Assuming an 800x600 window aspect ratio for now)
+    float width = static_cast<float>(renderer->getWindow().get_width());
+    float height = static_cast<float>(renderer->getWindow().get_height());
+    if (width <= 0.0f || height <= 0.0f) return;
+
     glm::mat4 view = camera.getView();
-    glm::mat4 projection = camera.getProjection(800.0f, 600.0f);
+    glm::mat4 projection = camera.getProjection(width, height);
 
     renderer->beginScene(view, projection);
 

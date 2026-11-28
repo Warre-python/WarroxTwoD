@@ -4,6 +4,8 @@
 #include <vector>
 #include <string>
 #include <stdexcept>
+#include <algorithm>
+#include <cstring>
 
 
 #include <stb_image/stb_image.h>
@@ -77,10 +79,11 @@ void AssetManager::generateTextureAtlas(const std::string& atlasName, const std:
         int targetY = row * tileHeight;
 
         // Copy pixel rows into the correct position of the atlas buffer
+        int copyWidth = std::min(tileWidth, imgWidth);
         for (int y = 0; y < tileHeight && y < imgHeight; ++y) {
             void* dest = &atlasData[((targetY + y) * atlasWidth + targetX) * 4];
             const void* src = &imgData[(y * imgWidth) * 4];
-            std::memcpy(dest, src, tileWidth * 4); // Assuming uniform tile sizes
+            std::memcpy(dest, src, static_cast<size_t>(copyWidth) * 4);
         }
 
         stbi_image_free(imgData);

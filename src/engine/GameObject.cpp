@@ -8,7 +8,7 @@ GameObject::GameObject(std::shared_ptr<Mesh> mes, std::shared_ptr<Material> mat)
 
 
 void GameObject::update(float dt) {
-	transform.rotate(dt);
+	
 }
 
 void GameObject::render(Renderer* renderer) {

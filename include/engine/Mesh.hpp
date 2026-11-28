@@ -4,16 +4,21 @@
 #include <cstdint>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glad/glad.h>
+#include <GLFW/glfw3.h>
 
 class Mesh {
 public:
     Mesh() = default;
+    Mesh(const Mesh&) = delete;
+    Mesh& operator=(const Mesh&) = delete;
 
     // Clean up GPU memory when the Mesh is destroyed
     ~Mesh() {
-        if (vao != 0) glDeleteVertexArrays(1, &vao);
-        if (vbo != 0) glDeleteBuffers(1, &vbo);
-        if (ebo != 0) glDeleteBuffers(1, &ebo);
+        if (glfwGetCurrentContext() != nullptr) {
+            if (vao != 0) glDeleteVertexArrays(1, &vao);
+            if (vbo != 0) glDeleteBuffers(1, &vbo);
+            if (ebo != 0) glDeleteBuffers(1, &ebo);
+        }
     }
 
     std::vector<float> vertices;

@@ -8,11 +8,14 @@
 class Scene {
 public:
     Scene();
-    ~Scene() = default;
+    virtual ~Scene() = default;
 
     Camera camera = Camera();
 
     void addObject(std::shared_ptr<GameObject> object);
+
+    virtual void init();
+
     void update(float dt);
     void render(Renderer* renderer);
 

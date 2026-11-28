@@ -17,6 +17,9 @@ public:
 		return instance;
 	}
 
+	AssetManager(const AssetManager&) = delete;
+	AssetManager& operator=(const AssetManager&) = delete;
+
 	void addShader(const std::string& name, const std::string& shaderPath);
 	std::shared_ptr<Shader> getShader(const std::string& name);
 
@@ -27,6 +30,7 @@ public:
 
 	void clear() {
 		shaders.clear();
+		textures.clear();
 	}
 
 private:

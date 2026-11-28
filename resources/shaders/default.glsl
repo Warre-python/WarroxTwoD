@@ -24,5 +24,8 @@ out vec4 FragColor;
 uniform sampler2D ourTexture;
 
 void main() {
-    FragColor = texture(ourTexture, v_uv);
+    vec4 texColor = texture(ourTexture, v_uv);
+    if (texColor.a < 0.1)
+        discard;
+    FragColor = texColor;
 }

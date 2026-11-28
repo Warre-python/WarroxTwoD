@@ -1,4 +1,5 @@
 #include "engine/Shader.hpp"
+#include <GLFW/glfw3.h>
 #include <iostream>
 #include <fstream>
 #include <sstream>
@@ -10,7 +11,9 @@ Shader::Shader(const std::string& filePath, ShaderType type) {
 
 Shader::~Shader() {
     if (rendererID != 0) {
-        glDeleteProgram(rendererID);
+        if (glfwGetCurrentContext() != nullptr) {
+            glDeleteProgram(rendererID);
+        }
         rendererID = 0;
     }
 }

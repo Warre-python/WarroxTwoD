@@ -18,6 +18,8 @@ class Shader {
 public:
     Shader() = default;
     Shader(const std::string& filePath, ShaderType type = NONE_SHADER);
+    Shader(const Shader&) = delete;
+    Shader& operator=(const Shader&) = delete;
     ~Shader();
 
     void load(const std::string& filePath, ShaderType type = NONE_SHADER);

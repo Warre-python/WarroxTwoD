@@ -5,6 +5,8 @@
 class Window {
 public:
     Window(int width, int height, const char* title);
+    Window(const Window&) = delete;
+    Window& operator=(const Window&) = delete;
     ~Window();
 
     void show();
