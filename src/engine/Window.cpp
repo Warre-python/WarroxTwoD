@@ -60,6 +60,7 @@ Window::Window(int width, int height, const char* title)
     glViewport(0, 0, width, height);
     glfwSetFramebufferSizeCallback(handle, framebuffer_size_callback);
 
+
     std::cout << "Window initialization complete." << std::endl;
 }
 

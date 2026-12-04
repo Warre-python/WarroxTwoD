@@ -1,16 +1,24 @@
 #include "engine/Scene.hpp"
+#include "engine/AssetManager.hpp"
 
 Scene::Scene() {
-
+    auto debugShader = AssetManager::GetInstance().getShader("debug");
+    if (!debugShader) {
+        AssetManager::GetInstance().addShader("debug", RESOURCES_PATH "shaders/debug.glsl");
+        debugShader = AssetManager::GetInstance().getShader("debug");
+    }
+    debugMat = std::make_shared<Material>(debugShader, nullptr);
 }
 
 void Scene::init() {
-    
 }
 
 void Scene::addObject(std::shared_ptr<GameObject> object) {
-    object->init();
     objects.push_back(object);
+}
+
+const std::vector<std::shared_ptr<GameObject>>& Scene::getGameObjects() const {
+    return objects;
 }
 
 void Scene::update(float dt) {
@@ -29,11 +37,9 @@ void Scene::render(Renderer* renderer) {
 
     renderer->beginScene(view, projection);
 
-    // 2. Submit all objects to the renderer queue
     for (auto& object : objects) {
         object->render(renderer);
     }
 
-    // 3. Draw everything in the queue
     renderer->render();
 }

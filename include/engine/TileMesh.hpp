@@ -40,8 +40,7 @@ inline std::shared_ptr<Mesh> createTileMesh(int tileIndex, int numColumns, int n
     return mesh;
 }
 
-// Update only the UV coordinates of an existing mesh (avoids GPU reallocation)
-inline void updateTileMeshUVs(Mesh& mesh, int tileIndex, int numColumns, int numRows) {
+inline void updateTileMeshUVs(Mesh& mesh, int tileIndex, int numColumns, int numRows, bool flipped) {
     int adjustedIndex = tileIndex - 1;
     int col = adjustedIndex % numColumns;
     int row = adjustedIndex / numColumns;
@@ -53,6 +52,12 @@ inline void updateTileMeshUVs(Mesh& mesh, int tileIndex, int numColumns, int num
     float uMax = (col + 1) * uSize;
     float vMin = 1.0f - ((row + 1) * vSize);
     float vMax = 1.0f - (row * vSize);
+
+    if (flipped) {
+        float temp = uMin;
+        uMin = uMax;
+        uMax = temp;
+    }
 
     // Update the UV floats in the CPU-side vertex buffer (layout: x,y,u,v per vertex)
     mesh.vertices[2]  = uMin; mesh.vertices[3]  = vMax; // Top-Left

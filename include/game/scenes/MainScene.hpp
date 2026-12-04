@@ -14,32 +14,32 @@ public:
     ~MainScene() = default;
 
     void update(float dt) override {
-        float speed = 500.0f; // Increased speed for testing
-
-        if (Input::isKeyDown(GLFW_KEY_W)) {
-            camera.translate(glm::vec2(0.0f, speed) * dt);
-        }
-        if (Input::isKeyDown(GLFW_KEY_S)) {
-            camera.translate(glm::vec2(0.0f, -speed) * dt);
-        }
-        if (Input::isKeyDown(GLFW_KEY_A)) {
-            camera.translate(glm::vec2(-speed, 0.0f) * dt);
-        }
-        if (Input::isKeyDown(GLFW_KEY_D)) {
-            camera.translate(glm::vec2(speed, 0.0f) * dt);
-        }
-
+        
+        
         if (Input::isKeyDown(GLFW_KEY_LEFT)) {
-            camera.rotate(-20 * dt);
-        }
+			camera.translate(glm::vec2(-200.0f * dt, 0.0f));
+        } 
         if (Input::isKeyDown(GLFW_KEY_RIGHT)) {
-            camera.rotate(20 * dt);
+            camera.translate(glm::vec2(200.0f * dt, 0.0f));
+        }
+        if (Input::isKeyDown(GLFW_KEY_UP)) {
+            camera.translate(glm::vec2(0.0f, 200.0f * dt));
+        }
+        if (Input::isKeyDown(GLFW_KEY_DOWN)) {
+            camera.translate(glm::vec2(0.0f, -200.0f * dt));
+        }
+
+        float scroll = Input::getMouseScrollOffset().y;
+        if (scroll != 0.0f) {
+            camera.setZoom(glm::max(0.1f, camera.zoom + scroll * 0.1f));
         }
 
         Scene::update(dt);
     }
 
     void init() override {
+        
+
         AssetManager::GetInstance().addShader("default", RESOURCES_PATH "shaders/default.glsl");
         AssetManager::GetInstance().addTexture("world", RESOURCES_PATH "assets/sprites/world_tileset.png");
 
@@ -52,6 +52,7 @@ public:
         auto stoneObject = std::make_shared<GameObject>(stone, material);
         stoneObject->transform.setScale(100.0f);
         stoneObject->transform.setPosition(glm::vec2(0, 0));
+        
 
         addObject(stoneObject);
 
@@ -71,7 +72,11 @@ public:
         addObject(questionObject);
 
 
-        auto player = std::make_shared<Player>();
+        auto player = std::make_shared<Player>(std::shared_ptr<Scene>(this));
+
+        
         addObject(player);
+
+        
     }
 };

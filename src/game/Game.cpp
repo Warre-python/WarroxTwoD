@@ -63,6 +63,10 @@ void Game::update() {
     std::string titleText = "WarroxTwoD - FPS: " + std::to_string(static_cast<int>(fps));
     window.set_title(titleText);
 
+    if (Input::isKeyDown(GLFW_KEY_ESCAPE)) {
+		window.close();
+    }
+
     scene->update(dt);
 }
 
