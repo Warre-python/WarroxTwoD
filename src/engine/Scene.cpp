@@ -14,6 +14,7 @@ void Scene::init() {
 }
 
 void Scene::addObject(std::shared_ptr<GameObject> object) {
+    object->init();
     objects.push_back(object);
 }
 

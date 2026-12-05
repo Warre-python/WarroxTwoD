@@ -6,10 +6,9 @@
 #include "engine/AssetManager.hpp"
 #include "engine/Mesh.hpp"
 #include <glm/gtc/matrix_transform.hpp>
-#include <glad/glad.h>
 #include "engine/Material.hpp"
 #include "engine/GameObject.hpp"
-#include <iostream>
+#include "engine/Settings.hpp"
 
 
 Game::Game()
@@ -26,6 +25,7 @@ Game::~Game() {
 }
 
 void Game::init() {
+    Settings::load(RESOURCES_PATH "config.json");
     scene = std::make_shared<MainScene>();
     scene->init();
 }

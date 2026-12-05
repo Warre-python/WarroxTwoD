@@ -55,7 +55,7 @@ struct AABB {
 
 class GameObject {
 public:
-    GameObject(std::shared_ptr<Mesh> mes, std::shared_ptr<Material> mat, std::shared_ptr<Scene> parentScene = nullptr);
+    GameObject(std::shared_ptr<Mesh> mes, std::shared_ptr<Material> mat, Scene* parentScene = nullptr);
     virtual ~GameObject() = default;
 
     Transform transform;
@@ -92,5 +92,5 @@ public:
     virtual void render(Renderer* renderer);
 
 protected:
-    std::shared_ptr<Scene> parentScene;
+    Scene* parentScene = nullptr;
 };

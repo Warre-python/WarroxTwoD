@@ -1,12 +1,12 @@
 #pragma once
 #include "engine/Scene.hpp"
 #include "engine/AssetManager.hpp"
-#include "engine/TileMesh.hpp" // Include the utility header here
-#include <iostream>
-#include <glm/gtc/matrix_transform.hpp>
-#include <glm/glm.hpp>
 #include "engine/Input.hpp"
+#include "engine/Settings.hpp"
 #include "game/scenes/Player.hpp"
+#include "game/scenes/WorldGenerator.hpp"
+#include <glm/glm.hpp>
+#include <iostream>
 
 class MainScene : public Scene {
 public:
@@ -16,66 +16,53 @@ public:
     void update(float dt) override {
         
         
-        if (Input::isKeyDown(GLFW_KEY_LEFT)) {
-			camera.translate(glm::vec2(-200.0f * dt, 0.0f));
-        } 
-        if (Input::isKeyDown(GLFW_KEY_RIGHT)) {
-            camera.translate(glm::vec2(200.0f * dt, 0.0f));
-        }
-        if (Input::isKeyDown(GLFW_KEY_UP)) {
-            camera.translate(glm::vec2(0.0f, 200.0f * dt));
-        }
-        if (Input::isKeyDown(GLFW_KEY_DOWN)) {
-            camera.translate(glm::vec2(0.0f, -200.0f * dt));
-        }
+        camera.setPosition(getGameObjects().at(0)->transform.position);
 
         float scroll = Input::getMouseScrollOffset().y;
         if (scroll != 0.0f) {
-            camera.setZoom(glm::max(0.1f, camera.zoom + scroll * 0.1f));
+            camera.setZoom(glm::max(0.1f, camera.zoom + scroll));
         }
 
         Scene::update(dt);
     }
 
     void init() override {
-        
-
         AssetManager::GetInstance().addShader("default", RESOURCES_PATH "shaders/default.glsl");
         AssetManager::GetInstance().addTexture("world", RESOURCES_PATH "assets/sprites/world_tileset.png");
+
+        if (Settings::debug_mode) {
+            std::cout << "Debug mode is enabled.\n";
+            AssetManager::GetInstance().addShader("debug", RESOURCES_PATH "shaders/debug.glsl");
+            debugMat = std::make_shared<Material>(AssetManager::GetInstance().getShader("debug"), nullptr);
+        }
 
         auto shader = AssetManager::GetInstance().getShader("default");
         auto texture = AssetManager::GetInstance().getTexture("world");
         auto material = std::make_shared<Material>(shader, texture);
 
-        // Call createTileMesh directly without needing Game::
-        auto stone = createTileMesh(20, 16,16);
-        auto stoneObject = std::make_shared<GameObject>(stone, material);
-        stoneObject->transform.setScale(100.0f);
-        stoneObject->transform.setPosition(glm::vec2(0, 0));
-        
 
-        addObject(stoneObject);
-
-        auto grass = createTileMesh(1, 16, 16);
-        auto grassObject = std::make_shared<GameObject>(grass, material);
-        grassObject->transform.setScale(100.0f);
-        grassObject->transform.setPosition(glm::vec2(100, 0));
-
-        addObject(grassObject);
-
-
-        auto question = createTileMesh(33, 16, 16);
-        auto questionObject = std::make_shared<GameObject>(question, material);
-        questionObject->transform.setScale(100.0f);
-        questionObject->transform.setPosition(glm::vec2(200, 0));
-
-        addObject(questionObject);
-
-
-        auto player = std::make_shared<Player>(std::shared_ptr<Scene>(this));
-
-        
+        // Spawn player above the starting Plains platform (Player::init sets scale 200)
+        auto player = std::make_shared<Player>(this);
+        player->debugMaterial = debugMat;
         addObject(player);
+        player->transform.setPosition(glm::vec2(0.0f, 1.0f));
+
+        camera.setPosition(glm::vec2(0.0f, 1.0f));
+
+        // Multi-biome platformer level (Plains -> Desert -> Gold -> Snow)
+        std::vector<std::string> levelMap = {
+            "..................................................",
+            ".............?..................Q.......!....I....",
+            "............ggg......q.........GGG.....nnn..nnn...",
+            ".......?............DDD..a....ooO.....www..WWW....",
+            "....gggg.[=]..ggg..aaaa.<->..oooo.(_)wwww..WWW....",
+            "ggggddddsssssddddssaaaaeeeessooooOOOOwwwwWWWWWssss"
+        };
+
+        const float tileSize = 1.0f;
+        WorldGenerator generator;
+        auto grid = generator.generateFromMap(levelMap);
+        generator.spawnWorld(*this, grid, material, tileSize, debugMat);
 
         
     }

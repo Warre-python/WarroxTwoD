@@ -1,0 +1,38 @@
+#pragma once
+#include <string>
+#include <fstream>
+#include <iostream>
+#include <nlohmann/json.hpp> 
+
+class Settings {
+public:
+
+    inline static bool debug_mode = false;
+
+    // Load settings from disk once at startup
+    static bool load(const std::string& filepath) {
+        std::ifstream file(filepath);
+        if (!file.is_open()) {
+            std::cerr << "Could not open config file: " << filepath << "\n";
+            return false;
+        }
+
+        try {
+            nlohmann::json j;
+            file >> j;
+
+            if (!j.is_object()) {
+                std::cerr << "Config root must be a JSON object.\n";
+                return false;
+            }
+
+            // .value() safely provides a fallback if the key is missing
+            debug_mode = j.value("debug_mode", false);
+            return true;
+        }
+        catch (const nlohmann::json::exception& e) {
+            std::cerr << "JSON Error: " << e.what() << "\n";
+            return false;
+        }
+    }
+};

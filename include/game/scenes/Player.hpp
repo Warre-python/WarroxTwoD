@@ -25,11 +25,11 @@ private:
     glm::vec2 velocity = glm::vec2(0.0f);
     glm::vec2 force = glm::vec2(0.0f);
     float mass = 1.0f;
-    float moveForce = 2500.0f;
+    float moveForce = 25.0f;
     float damping = 5.0f;
     float airDamping = 3.0f;
-    float gravity = -981.0f;
-    float jumpVelocity = 550.0f;
+    float gravity = -9.81f;
+    float jumpVelocity = 5.5f;
     bool isGrounded = false;
     bool isJumping = false;
 
@@ -38,7 +38,7 @@ private:
 
 public:
     // Aangepaste constructor die optioneel een Scene* meekrijgt
-    Player(std::shared_ptr<Scene> parentScene)
+    Player(Scene* parentScene)
         : GameObject(nullptr, nullptr, parentScene) {
         
     }
@@ -60,8 +60,6 @@ public:
         auto texture = AssetManager::GetInstance().getTexture("knight");
         material = std::make_shared<Material>(shader, texture);
 
-        transform.setScale(200.0f);
-        transform.setPosition(glm::vec2(200, 100));
 
         int frame = animations.at(currentAnim).getCurrentFrame();
         mesh = createTileMesh(frame, 8, 8);
@@ -71,6 +69,9 @@ public:
         collider.offsetY = -0.1;
         collider.halfWidth = 0.25;
         collider.halfHeight = 0.25;
+
+
+        transform.setScale(glm::vec2(2.0f, 2.0f));
     }
 
     void update(float dt) override {
@@ -88,13 +89,13 @@ public:
         }
 
         // 3. Jump input
-        if (Input::isKeyDown(GLFW_KEY_SPACE) && isGrounded) {
+        if ((Input::isKeyDown(GLFW_KEY_SPACE) || Input::isKeyDown(GLFW_KEY_W)) && isGrounded) {
             velocity.y = jumpVelocity;
             isGrounded = false;
             isJumping = true;
         }
 
-        if (isJumping && Input::isKeyReleased(GLFW_KEY_SPACE)) {
+        if (isJumping && (Input::isKeyReleased(GLFW_KEY_SPACE) || Input::isKeyReleased(GLFW_KEY_W))) {
             if (velocity.y > 0) {
                 velocity.y *= 0.4f;
             }
@@ -107,23 +108,36 @@ public:
             // Haal de lijst met objecten eenmalig op voor deze frame
             const auto& objects = parentScene->getGameObjects();
 
+            auto getScaledAABB = [](const GameObject& obj) -> AABB {
+                return {
+                    obj.collider.halfWidth * obj.transform.scale.x,
+                    obj.collider.halfHeight * obj.transform.scale.y,
+                    obj.collider.offsetX * obj.transform.scale.x,
+                    obj.collider.offsetY * obj.transform.scale.y
+                };
+            };
+
+            AABB playerBox = getScaledAABB(*this);
+            constexpr float skin = 0.001f;
+
             // --- X-AS COLLISION ---
             transform.position.x += velocity.x * dt;
+            AABB xQueryBox = playerBox;
+            xQueryBox.halfHeight -= skin;
             for (const auto& object : objects) {
                 if (object.get() == this) continue;
 
-                if (AABB::checkCollision(this->collider, transform.position.x, transform.position.y,
-                    object->collider, object->transform.position.x, object->transform.position.y)) {
+                AABB otherBox = getScaledAABB(*object);
+                if (AABB::checkCollision(xQueryBox, transform.position.x, transform.position.y,
+                    otherBox, object->transform.position.x, object->transform.position.y)) {
 
                     if (velocity.x > 0) {
-                        float playerRight = transform.position.x + collider.offsetX + collider.halfWidth;
-                        float blockLeft = object->transform.position.x + object->collider.offsetX - object->collider.halfWidth;
-                        transform.position.x -= (playerRight - blockLeft);
+                        float blockLeft = object->transform.position.x + otherBox.offsetX - otherBox.halfWidth;
+                        transform.position.x = blockLeft - playerBox.offsetX - playerBox.halfWidth;
                     }
                     else if (velocity.x < 0) {
-                        float playerLeft = transform.position.x + collider.offsetX - collider.halfWidth;
-                        float blockRight = object->transform.position.x + object->collider.offsetX + object->collider.halfWidth;
-                        transform.position.x += (blockRight - playerLeft);
+                        float blockRight = object->transform.position.x + otherBox.offsetX + otherBox.halfWidth;
+                        transform.position.x = blockRight - playerBox.offsetX + playerBox.halfWidth;
                     }
                     velocity.x = 0.0f;
                 }
@@ -131,23 +145,24 @@ public:
 
             // --- Y-AS COLLISION ---
             transform.position.y += velocity.y * dt;
+            AABB yQueryBox = playerBox;
+            yQueryBox.halfWidth -= skin;
             for (const auto& object : objects) {
                 if (object.get() == this) continue;
 
-                if (AABB::checkCollision(this->collider, transform.position.x, transform.position.y,
-                    object->collider, object->transform.position.x, object->transform.position.y)) {
+                AABB otherBox = getScaledAABB(*object);
+                if (AABB::checkCollision(yQueryBox, transform.position.x, transform.position.y,
+                    otherBox, object->transform.position.x, object->transform.position.y)) {
 
                     if (velocity.y < 0) {
-                        float playerBottom = transform.position.y + collider.offsetY - collider.halfHeight;
-                        float objectTop = object->transform.position.y + object->collider.offsetY + object->collider.halfHeight;
-                        transform.position.y += (objectTop - playerBottom);
+                        float objectTop = object->transform.position.y + otherBox.offsetY + otherBox.halfHeight;
+                        transform.position.y = objectTop + playerBox.halfHeight - playerBox.offsetY;
                         velocity.y = 0.0f;
                         isGrounded = true;
                     }
                     else if (velocity.y > 0) {
-                        float playerTop = transform.position.y + collider.offsetY + collider.halfHeight;
-                        float objectBottom = object->transform.position.y + object->collider.offsetY - object->collider.halfHeight;
-                        transform.position.y -= (playerTop - objectBottom);
+                        float objectBottom = object->transform.position.y + otherBox.offsetY - otherBox.halfHeight;
+                        transform.position.y = objectBottom - playerBox.halfHeight - playerBox.offsetY;
                         velocity.y = 0.0f;
                     }
                 }
@@ -168,25 +183,23 @@ public:
             velocity.x -= velocity.x * airDamping * dt;
         }
 
-        // 5. Vloer fallback grens
-        if (transform.position.y <= 100.0f) {
-            transform.setPosition(glm::vec2(transform.position.x, 100.0f));
-            velocity.y = 0.0f;
-            isGrounded = true;
-        }
+        
 
         // 6. Reset forces
         force = glm::vec2(0.0f);
 
         // Animatie logica
-        if (glm::length(velocity) > 10.0f) {
+        if (glm::length(velocity) > 1.0f) {
             play("run");
+			
         }
         else if (isJumping) {
             play("run");
+            
         }
         else {
             play("idle");
+            
         }
 
         SpriteAnimation& active = animations.at(currentAnim);
@@ -199,7 +212,16 @@ public:
             lastFlipped = flipped;
         }
 
-        std::cout << "position: " << transform.position.x << ", " << transform.position.y << std::endl;
-        
-    }
+		if (Settings::debug_mode) {
+			// Debug output for player state
+			debugInfo();
+		}
+	}
+	void debugInfo() {
+		std::cout << "Player Position: (" << transform.position.x << ", " << transform.position.y << ")"
+			<< " | Velocity: (" << velocity.x << ", " << velocity.y << ")"
+			<< " | Grounded: " << (isGrounded ? "Yes" : "No")
+			<< std::endl;
+	}
+    
 };

@@ -9,7 +9,7 @@ public:
 	~Camera();
 
 	glm::vec2 position{ 0.0f, 0.0f };
-	float zoom = 1.0f;
+	float zoom = 100.0f;
 	float rotation = 0.0f;
 
 	glm::mat4 getProjection(float width, float height);
