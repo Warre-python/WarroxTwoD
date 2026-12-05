@@ -51,8 +51,8 @@ public:
 
 
         Level level;
-        if (!level.loadFromFile(RESOURCES_PATH "levels/senne.json")) {
-            std::cerr << "Failed to load senne.json\n";
+        if (!level.loadFromFile(RESOURCES_PATH "levels/level1.json")) {
+            std::cerr << "Failed to load level\n";
         } else {
             std::cout << "Loaded level: " << level.levelName << "\n";
         }
