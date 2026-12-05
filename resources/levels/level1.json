@@ -1,0 +1,12 @@
+{
+  "levelName": "Level 1",
+  
+  "map": [
+    "..................................................",
+    ".............?..................Q.......!....I....",
+    "............ggg......q.........GGG.....nnn..nnn...",
+    ".......?............DDD..a....ooO.....www..WWW....",
+    "....gggg.[=]g.ggg..aaaa.<->..oooo.(_)wwww..WWW....",
+    "ggggddddsssssddddssaaaaeeeessooooOOOOwwwwWWWWWssss"
+  ]
+}

@@ -4,6 +4,7 @@
 #include <memory>
 #include "engine/Scene.hpp"
 #include "engine/TileMesh.hpp"
+#include "game/scenes/Level.hpp"
 #include "game/scenes/WorldStructs.hpp"
 
 class WorldGenerator {
@@ -41,6 +42,10 @@ public:
         return world;
     }
 
+    std::vector<std::vector<int>> generateFromLevel(const Level& level) {
+        return generateFromMap(level.map);
+    }
+
     // Spawns all non-zero tiles from a grid into the given scene
     void spawnWorld(Scene& scene,
                     const std::vector<std::vector<int>>& grid,
@@ -61,6 +66,14 @@ public:
                 scene.addObject(tileObject);
             }
         }
+    }
+
+    void spawnLevel(Scene& scene,
+                    const Level& level,
+                    const std::shared_ptr<Material>& material,
+                    const std::shared_ptr<Material>& debugMat = nullptr) {
+        auto grid = generateFromLevel(level);
+        spawnWorld(scene, grid, material, level.tileSize, debugMat);
     }
 
 private:

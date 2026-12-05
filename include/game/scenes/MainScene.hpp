@@ -3,6 +3,7 @@
 #include "engine/AssetManager.hpp"
 #include "engine/Input.hpp"
 #include "engine/Settings.hpp"
+#include "game/scenes/Level.hpp"
 #include "game/scenes/Player.hpp"
 #include "game/scenes/WorldGenerator.hpp"
 #include <glm/glm.hpp>
@@ -13,16 +14,24 @@ public:
     MainScene() = default;
     ~MainScene() = default;
 
+	glm::vec2 lastPosition = glm::vec2(0.0f);
     void update(float dt) override {
         
-        
-        camera.setPosition(getGameObjects().at(0)->transform.position);
+        glm::vec2 targetPos = getGameObjects().at(0)->transform.position;
+        float followSpeed = 5.0f; // Higher = faster catch-up
+
+        // Smoothly move camera toward the object
+        glm::vec2 newCameraPos = glm::mix(camera.position, targetPos, followSpeed * dt);
+        camera.setPosition(newCameraPos);
+
+
 
         float scroll = Input::getMouseScrollOffset().y;
         if (scroll != 0.0f) {
             camera.setZoom(glm::max(0.1f, camera.zoom + scroll));
         }
 
+		lastPosition = getGameObjects().at(0)->transform.position;
         Scene::update(dt);
     }
 
@@ -41,28 +50,23 @@ public:
         auto material = std::make_shared<Material>(shader, texture);
 
 
-        // Spawn player above the starting Plains platform (Player::init sets scale 200)
+        Level level;
+        if (!level.loadFromFile(RESOURCES_PATH "levels/senne.json")) {
+            std::cerr << "Failed to load senne.json\n";
+        } else {
+            std::cout << "Loaded level: " << level.levelName << "\n";
+        }
+
+        // Spawn player at the level's spawn position
         auto player = std::make_shared<Player>(this);
         player->debugMaterial = debugMat;
         addObject(player);
-        player->transform.setPosition(glm::vec2(0.0f, 1.0f));
+        player->transform.setPosition(level.playerSpawn);
 
-        camera.setPosition(glm::vec2(0.0f, 1.0f));
+        camera.setPosition(level.playerSpawn);
 
-        // Multi-biome platformer level (Plains -> Desert -> Gold -> Snow)
-        std::vector<std::string> levelMap = {
-            "..................................................",
-            ".............?..................Q.......!....I....",
-            "............ggg......q.........GGG.....nnn..nnn...",
-            ".......?............DDD..a....ooO.....www..WWW....",
-            "....gggg.[=]..ggg..aaaa.<->..oooo.(_)wwww..WWW....",
-            "ggggddddsssssddddssaaaaeeeessooooOOOOwwwwWWWWWssss"
-        };
-
-        const float tileSize = 1.0f;
         WorldGenerator generator;
-        auto grid = generator.generateFromMap(levelMap);
-        generator.spawnWorld(*this, grid, material, tileSize, debugMat);
+        generator.spawnLevel(*this, level, material, debugMat);
 
         
     }

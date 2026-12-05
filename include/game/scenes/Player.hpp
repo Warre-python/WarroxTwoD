@@ -24,12 +24,12 @@ private:
 
     glm::vec2 velocity = glm::vec2(0.0f);
     glm::vec2 force = glm::vec2(0.0f);
-    float mass = 1.0f;
-    float moveForce = 25.0f;
+    float mass = 50.0f;
+    float moveForce = 1000.0f;
     float damping = 5.0f;
-    float airDamping = 3.0f;
+    float airDamping = 5.0f;
     float gravity = -9.81f;
-    float jumpVelocity = 5.5f;
+    float jumpVelocity = 6.0f;
     bool isGrounded = false;
     bool isJumping = false;
 
@@ -67,7 +67,7 @@ public:
 
         collider.offsetX = 0;
         collider.offsetY = -0.1;
-        collider.halfWidth = 0.25;
+        collider.halfWidth = 0.24;
         collider.halfHeight = 0.25;
 
 

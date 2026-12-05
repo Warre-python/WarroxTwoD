@@ -60,8 +60,20 @@ void Game::run() {
 
 void Game::update() {
     float fps = 1.0f / dt;
-    std::string titleText = "WarroxTwoD - FPS: " + std::to_string(static_cast<int>(fps));
-    window.set_title(titleText);
+
+	fpsSum += fps;
+	fpsCount++;
+
+    timer += dt;
+    if (timer >= 1.0f) {
+        std::string titleText = "WarroxTwoD - FPS: " + std::to_string(static_cast<int>(fpsSum/fpsCount));
+        window.set_title(titleText);
+        timer = 0.0f;
+        fpsSum = 0.0f;
+        fpsCount = 0;
+    }
+    
+    
 
     if (Input::isKeyDown(GLFW_KEY_ESCAPE)) {
 		window.close();

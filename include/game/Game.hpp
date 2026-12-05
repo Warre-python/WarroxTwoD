@@ -25,6 +25,9 @@ private:
 	float dt = 0.0f;
 	float lastFrameTime = 0.0f;
 
+	float fpsSum = 0.0f;
+	int fpsCount = 0;
+	float timer = 0.0f;
 
 	Window window;
 	Renderer renderer;
