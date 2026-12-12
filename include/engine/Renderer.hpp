@@ -14,6 +14,7 @@ struct RenderCommand {
     std::shared_ptr<Mesh> mesh;
     std::shared_ptr<Material> material;
     glm::mat4 transform;
+    glm::vec4 color = glm::vec4(1.0f);  // Color uniform
 };
 
 class Renderer {
@@ -24,7 +25,7 @@ public:
 
     void beginScene(const glm::mat4& view, const glm::mat4& projection);
 
-    void submit(std::shared_ptr<Mesh> mesh, std::shared_ptr<Material> material, const glm::mat4& transform);
+    void submit(std::shared_ptr<Mesh> mesh, std::shared_ptr<Material> material, const glm::mat4& transform, const glm::vec4& color = glm::vec4(1.0f));
     
     void render();
 

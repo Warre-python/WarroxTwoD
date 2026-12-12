@@ -57,7 +57,10 @@ Window::Window(int width, int height, const char* title)
     std::cout << "Input system initialized." << std::endl;
 
     glfwSetWindowUserPointer(handle, this);
-    glViewport(0, 0, width, height);
+    int fbWidth = width, fbHeight = height;
+    glfwGetFramebufferSize(handle, &fbWidth, &fbHeight);
+    glViewport(0, 0, fbWidth, fbHeight);
+    glfwGetWindowSize(handle, &this->width, &this->height);
     glfwSetFramebufferSizeCallback(handle, framebuffer_size_callback);
 
 
@@ -112,8 +115,23 @@ void Window::fullscreen(bool fullscreen) {
     // Eventueel uitbreiden met monitor logica indien nodig
 }
 
-int Window::get_width() const { return width; }
-int Window::get_height() const { return height; }
+int Window::get_width() { 
+    if (auto window = glfwGetCurrentContext()) {
+        int w;
+        glfwGetWindowSize(window, &w, nullptr);
+        return w;
+    }
+    return 0;
+}
+
+int Window::get_height() { 
+    if (auto window = glfwGetCurrentContext()) {
+        int h;
+        glfwGetWindowSize(window, nullptr, &h);
+        return h;
+    }
+    return 0;
+}
 std::string Window::get_title() const { return title; }
 
 void Window::set_title(const std::string& newTitle) {

@@ -1,6 +1,10 @@
 #include "engine/Input.hpp"
 
 #include <GLFW/glfw3.h>
+#include "engine/Camera.hpp"
+#include "engine/GameObject.hpp"
+#include "engine/Transform.hpp"
+#include "engine/Window.hpp"
 
 void Input::initialize(GLFWwindow* windowPointer) {
     window = windowPointer;
@@ -79,5 +83,40 @@ glm::vec2 Input::getMousePosition() {
 }
 
 glm::vec2 Input::getMouseScrollOffset() {
-    return scrollOffset;
+	return scrollOffset;
+}
+
+glm::vec2 Input::getMouseWorldPosition(const Camera& camera) {
+	glm::vec2 screenMousePos = Input::getMousePosition();
+
+	float windowWidth = static_cast<float>(Window::get_width());
+	float windowHeight = static_cast<float>(Window::get_height());
+	if (windowWidth <= 0.0f || windowHeight <= 0.0f) {
+		return camera.position;
+	}
+
+	// Calculate camera viewport bounds
+	float halfW = (windowWidth * 0.5f) / camera.zoom;
+	float halfH = (windowHeight * 0.5f) / camera.zoom;
+
+	// Convert screen coordinates to world coordinates
+	// X: screen (0 to width) -> world (camera.x - halfW to camera.x + halfW)
+	float worldX = camera.position.x + halfW * 2.0f * (screenMousePos.x / windowWidth - 0.5f);
+	// Y: screen (0 to height, inverted) -> world (camera.y - halfH to camera.y + halfH)
+	// screenMousePos.y goes from 0 (top) to windowHeight (bottom), need to flip it
+	float worldY = camera.position.y + halfH * 2.0f * (0.5f - screenMousePos.y / windowHeight);
+
+	return glm::vec2(worldX, worldY);
+}
+
+bool Input::isMouseOver(const glm::vec2& position, const glm::vec2& size, const Camera& camera) {
+	AABB box{ size.x * 0.5f, size.y * 0.5f, 0.0f, 0.0f };
+	glm::vec2 worldMouse = getMouseWorldPosition(camera);
+	return box.containsPoint(position.x, position.y, worldMouse.x, worldMouse.y);
+}
+
+bool Input::isMouseOver(const AABB& aabb, const Transform& transform, const Camera& camera) {
+	glm::vec2 worldMouse = getMouseWorldPosition(camera);
+	AABB scaled = aabb.scaled(transform.scale);
+	return scaled.containsPoint(transform.position.x, transform.position.y, worldMouse.x, worldMouse.y);
 }

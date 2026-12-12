@@ -14,8 +14,8 @@ public:
     void close();
     void fullscreen(bool fullscreen);
 
-    int get_width() const;
-    int get_height() const;
+    static int get_width();
+    static int get_height();
     void set_title(const std::string& newTitle);
     std::string get_title() const;
 

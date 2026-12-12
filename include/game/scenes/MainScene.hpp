@@ -15,25 +15,7 @@ public:
     ~MainScene() = default;
 
 	glm::vec2 lastPosition = glm::vec2(0.0f);
-    void update(float dt) override {
-        
-        glm::vec2 targetPos = getGameObjects().at(0)->transform.position;
-        float followSpeed = 5.0f; // Higher = faster catch-up
-
-        // Smoothly move camera toward the object
-        glm::vec2 newCameraPos = glm::mix(camera.position, targetPos, followSpeed * dt);
-        camera.setPosition(newCameraPos);
-
-
-
-        float scroll = Input::getMouseScrollOffset().y;
-        if (scroll != 0.0f) {
-            camera.setZoom(glm::max(0.1f, camera.zoom + scroll));
-        }
-
-		lastPosition = getGameObjects().at(0)->transform.position;
-        Scene::update(dt);
-    }
+    
 
     void init() override {
         AssetManager::GetInstance().addShader("default", RESOURCES_PATH "shaders/default.glsl");
@@ -69,5 +51,25 @@ public:
         generator.spawnLevel(*this, level, material, debugMat);
 
         
+    }
+
+    void update(float dt) override {
+
+        glm::vec2 targetPos = getGameObjects().at(0)->transform.position;
+        float followSpeed = 5.0f; // Higher = faster catch-up
+
+        // Smoothly move camera toward the object
+        glm::vec2 newCameraPos = glm::mix(camera.position, targetPos, followSpeed * dt);
+        camera.setPosition(newCameraPos);
+
+
+
+        float scroll = Input::getMouseScrollOffset().y;
+        if (scroll != 0.0f) {
+            camera.setZoom(glm::max(0.1f, camera.zoom + scroll));
+        }
+
+        lastPosition = getGameObjects().at(0)->transform.position;
+        Scene::update(dt);
     }
 };

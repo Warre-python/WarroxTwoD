@@ -28,6 +28,7 @@ endif()
 
 if(MSVC) 
 add_compile_options(/arch:AVX2) #make sure SIMD optimizations take place
+add_compile_options(/EHsc) #enable exception handling
 endif()
 
 project(WarroxTwoD)

@@ -24,13 +24,14 @@ void Renderer::beginScene(const glm::mat4& view, const glm::mat4& projection) {
 }
 
 
-void Renderer::submit(std::shared_ptr<Mesh> mesh, std::shared_ptr<Material> material, const glm::mat4& transform) {
+void Renderer::submit(std::shared_ptr<Mesh> mesh, std::shared_ptr<Material> material, const glm::mat4& transform, const glm::vec4& color) {
     if (!mesh || !material) return;
 
     RenderCommand cmd;
     cmd.mesh = mesh;
     cmd.material = material;
     cmd.transform = transform;
+    cmd.color = color;
 
     renderQueue.push_back(cmd);
 }
@@ -45,6 +46,9 @@ void Renderer::render() {
         command.material->shader->setMat4("model", command.transform);
         command.material->shader->setMat4("view", m_ViewMatrix);
         command.material->shader->setMat4("projection", m_ProjectionMatrix);
+
+        // Set the color uniform for this render command
+        command.material->shader->setVec4("aColor", command.color);
 
         command.mesh->bind();
         glDrawElements(GL_TRIANGLES, command.mesh->getIndexCount(), GL_UNSIGNED_INT, 0);

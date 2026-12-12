@@ -9,6 +9,7 @@
 #include "engine/Material.hpp"
 #include "engine/GameObject.hpp"
 #include "engine/Settings.hpp"
+#include "game/scenes/Menu.hpp"
 
 
 Game::Game()
@@ -26,7 +27,7 @@ Game::~Game() {
 
 void Game::init() {
     Settings::load(RESOURCES_PATH "config.json");
-    scene = std::make_shared<MainScene>();
+    scene = std::make_shared<Menu>();
     scene->init();
 }
 void Game::run() {

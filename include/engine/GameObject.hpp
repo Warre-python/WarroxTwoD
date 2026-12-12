@@ -40,6 +40,22 @@ struct AABB {
     }
 
 
+    AABB scaled(const glm::vec2& scale) const {
+        return {
+            halfWidth * scale.x,
+            halfHeight * scale.y,
+            offsetX * scale.x,
+            offsetY * scale.y
+        };
+    }
+
+    bool containsPoint(float boxX, float boxY, float pointX, float pointY) const {
+        float centerX = boxX + offsetX;
+        float centerY = boxY + offsetY;
+        return std::abs(pointX - centerX) <= halfWidth &&
+               std::abs(pointY - centerY) <= halfHeight;
+    }
+
     static bool checkCollision(const AABB& a, float ax, float ay,
         const AABB& b, float bx, float by) {
         float centerAx = ax + a.offsetX;
@@ -66,19 +82,8 @@ public:
     std::shared_ptr<Material> debugMaterial; 
 
     bool isCollidingWith(const GameObject& other) const {
-        AABB scaledA = {
-            collider.halfWidth * transform.scale.x,
-            collider.halfHeight * transform.scale.y,
-            collider.offsetX * transform.scale.x,
-            collider.offsetY * transform.scale.y
-        };
-
-        AABB scaledB = {
-            other.collider.halfWidth * other.transform.scale.x,
-            other.collider.halfHeight * other.transform.scale.y,
-            other.collider.offsetX * other.transform.scale.x,
-            other.collider.offsetY * other.transform.scale.y
-        };
+        AABB scaledA = collider.scaled(transform.scale);
+        AABB scaledB = other.collider.scaled(other.transform.scale);
 
         return AABB::checkCollision(
             scaledA, transform.position.x, transform.position.y,

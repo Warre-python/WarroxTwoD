@@ -4,6 +4,9 @@
 #include <array>
 
 struct GLFWwindow;
+class Camera;
+struct AABB;
+class Transform;
 
 class Input {
 public:
@@ -20,9 +23,13 @@ public:
     static bool isMouseButtonDown(int button);      // Zolang de muisknop ingedrukt blijft
     static bool isMouseButtonReleased(int button);  // Enkel het frame waarin de knop wordt losgelaten
 
-    // Muis beweging & scrollen
-    static glm::vec2 getMousePosition();
-    static glm::vec2 getMouseScrollOffset();    // Geeft de scroll-offset van DIT frame (X en Y)
+	// Muis beweging & scrollen
+	static glm::vec2 getMousePosition();
+	static glm::vec2 getMouseWorldPosition(const Camera& camera);
+	static glm::vec2 getMouseScrollOffset();    // Geeft de scroll-offset van DIT frame (X en Y)
+
+	static bool isMouseOver(const glm::vec2& position, const glm::vec2& size, const Camera& camera); // Check of de muis over een rechthoekig gebied is in world space
+	static bool isMouseOver(const AABB& aabb, const Transform& transform, const Camera& camera); // Check of de muis over een AABB collider is in world space
 
 private:
     // GLFW Scroll Callback (moet static zijn voor GLFW)
