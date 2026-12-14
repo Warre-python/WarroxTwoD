@@ -31,7 +31,7 @@ private:
     float damping = 5.0f;
     float airDamping = 5.0f;
     float gravity = -9.81f;
-    float jumpVelocity = 6.0f;
+    float jumpVelocity = 7.0f;
     bool isGrounded = false;
     bool isJumping = false;
 

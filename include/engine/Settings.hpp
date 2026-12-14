@@ -8,6 +8,7 @@ class Settings {
 public:
 
     inline static bool debug_mode = false;
+    inline static float zoom = 100.0f;
 
     // Load settings from disk once at startup
     static bool load(const std::string& filepath) {
@@ -28,6 +29,7 @@ public:
 
             // .value() safely provides a fallback if the key is missing
             debug_mode = j.value("debug_mode", false);
+            zoom = j.value("zoom", 100.0f);
             return true;
         }
         catch (const nlohmann::json::exception& e) {
@@ -45,6 +47,7 @@ public:
 
         nlohmann::json j;
         j["debug_mode"] = debug_mode;
+        j["zoom"] = zoom;
         file << j.dump(2) << "\n";
         return true;
     }

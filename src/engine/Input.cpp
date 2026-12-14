@@ -11,6 +11,7 @@ void Input::initialize(GLFWwindow* windowPointer) {
 
     // Koppel de statische scroll-callback aan GLFW
     glfwSetScrollCallback(window, Input::scrollCallback);
+    glfwSetCharCallback(window, Input::charCallback);
 }
 
 void Input::update() {
@@ -23,6 +24,8 @@ void Input::update() {
     // 2. Verwerk de scrollbuffer naar het actieve frame en reset de buffer
     scrollOffset = scrollOffsetBuffer;
     scrollOffsetBuffer = glm::vec2(0.0f, 0.0f);
+    typedText = typedTextBuffer;
+    typedTextBuffer.clear();
 
     // 3. Polling toetsenbord
     for (int i = 0; i < GLFW_KEY_LAST; ++i) {
@@ -44,6 +47,16 @@ void Input::update() {
 void Input::scrollCallback(GLFWwindow* window, double xoffset, double yoffset) {
     scrollOffsetBuffer.x += static_cast<float>(xoffset);
     scrollOffsetBuffer.y += static_cast<float>(yoffset); // y is meestal het verticale scrollen
+}
+
+void Input::charCallback(GLFWwindow* window, unsigned int codepoint) {
+    if (codepoint >= 32 && codepoint < 127) {
+        typedTextBuffer.push_back(static_cast<char>(codepoint));
+    }
+}
+
+const std::string& Input::getTypedText() {
+    return typedText;
 }
 
 // --- TOETSENBORD LOGICA ---

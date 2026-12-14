@@ -3,6 +3,7 @@
 
 #include "engine/Input.hpp"
 #include "engine/AssetManager.hpp"
+#include <algorithm>
 #include <functional>
 #include <iostream>
 #include "engine/Text.hpp"
@@ -47,15 +48,25 @@ public:
 	}
 
 	void update(float dt) override {
+		float fitScale = baseTextScale;
+		if (text->collider.halfWidth > 0.0f) {
+			fitScale = std::min(fitScale, (transform.scale.x * 0.85f) / (text->collider.halfWidth * 2.0f));
+		}
+		if (text->collider.halfHeight > 0.0f) {
+			fitScale = std::min(fitScale, (transform.scale.y * 0.70f) / (text->collider.halfHeight * 2.0f));
+		}
+		text->transform.setScale(glm::vec2(fitScale, fitScale));
+
 		glm::vec2 textCenterOffset(
 			text->collider.offsetX * text->transform.scale.x,
 			text->collider.offsetY * text->transform.scale.y
 		);
 		text->transform.setPosition(transform.position - textCenterOffset);
 		// Handle button state changes based on input (hover, click, etc.)
-		if (!parentScene) return;
+		Camera* activeCam = overrideCamera ? overrideCamera : (parentScene ? &parentScene->camera : nullptr);
+		if (!activeCam) return;
 
-		if (Input::isMouseOver(collider, transform, parentScene->camera)) {
+		if (Input::isMouseOver(collider, transform, *activeCam)) {
 			isHovered = true;
 			if (Input::isMouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT)) {
 				isPressed = true;
@@ -94,11 +105,16 @@ public:
 	void setClickColor(glm::vec4 color) { clickColor = color; }
 	void setOnClick(std::function<void()> callback) { onClick = std::move(callback); }
 	void setText(const std::string& newText) { text->setText(newText); }
+	void setBaseTextScale(float scale) { baseTextScale = scale; }
+	void setCamera(Camera* cam) { overrideCamera = cam; }
+	bool getIsHovered() const { return isHovered; }
     
 
 private:
     bool isHovered = false;
     bool isPressed = false;
+    float baseTextScale = 0.2f;
+    Camera* overrideCamera = nullptr;
     std::function<void()> onClick;
 	glm::vec4 mainColor = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
 	glm::vec4 hoverColor = glm::vec4(0.8f, 0.8f, 0.8f, 1.0f);

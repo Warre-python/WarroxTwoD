@@ -28,9 +28,11 @@ void SettingsScene::init() {
 		return std::string("Debug Mode: ") + (Settings::debug_mode ? "ON" : "OFF");
 	};
 
-	auto debugButton = std::make_shared<Button>(this, makeDebugLabel(), RESOURCES_PATH "assets/fonts/PixelOperator8.ttf", 128.0f);
+
+
+	auto debugButton = std::make_shared<Button>(this, makeDebugLabel(), RESOURCES_PATH "assets/fonts/PixelOperator8.ttf", 80.0f);
 	debugButton->transform.setPosition(glm::vec2(0.0f, 0.5f));
-	debugButton->transform.setScale(glm::vec2(8.0f, 1.5f));
+	debugButton->transform.setScale(glm::vec2(7.0f, 1.0f));
 	std::weak_ptr<Button> weakDebugBtn = debugButton;
 	debugButton->setOnClick([weakDebugBtn, makeDebugLabel]() {
 		Settings::debug_mode = !Settings::debug_mode;
@@ -41,9 +43,30 @@ void SettingsScene::init() {
 	});
 	addObject(debugButton);
 
-	auto backButton = std::make_shared<Button>(this, "Back", RESOURCES_PATH "assets/fonts/PixelOperator8.ttf", 128.0f);
+
+	auto makeZoomLabel = []() {
+		return std::string("Zoom: ") + std::to_string(static_cast<int>(Settings::zoom));
+	};
+
+	auto zoomButton = std::make_shared<Button>(this, makeZoomLabel(), RESOURCES_PATH "assets/fonts/PixelOperator8.ttf", 80.0f);
+	zoomButton->transform.setPosition(glm::vec2(0.0f, -1.0f));
+	zoomButton->transform.setScale(glm::vec2(7.0f, 1.0f));
+	std::weak_ptr<Button> weakZoomBtn = zoomButton;
+	zoomButton->setOnClick([weakZoomBtn, makeZoomLabel]() {
+		if (Settings::zoom < 90.0f) Settings::zoom = 100.0f;
+		else if (Settings::zoom < 120.0f) Settings::zoom = 125.0f;
+		else if (Settings::zoom < 145.0f) Settings::zoom = 150.0f;
+		else Settings::zoom = 75.0f;
+		Settings::save(RESOURCES_PATH "config.json");
+		if (auto btn = weakZoomBtn.lock()) {
+			btn->setText(makeZoomLabel());
+		}
+	});
+	addObject(zoomButton);
+
+	auto backButton = std::make_shared<Button>(this, "Back", RESOURCES_PATH "assets/fonts/PixelOperator8.ttf", 80.0f);
 	backButton->transform.setPosition(glm::vec2(0.0f, -2.5f));
-	backButton->transform.setScale(glm::vec2(5.0f, 1.3f));
+	backButton->transform.setScale(glm::vec2(7.0f, 1.0f));
 	backButton->setOnClick([this]() {
 		if (sceneManager && !sceneManager->isTransitioning()) {
 			sceneManager->transitionTo(std::make_shared<Menu>(), 0.5f);

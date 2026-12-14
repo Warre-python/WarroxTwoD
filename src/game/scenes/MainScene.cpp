@@ -55,6 +55,7 @@ void MainScene::init() {
     player->transform.setPosition(level.playerSpawn);
 
     camera.setPosition(level.playerSpawn);
+    camera.setZoom(Settings::zoom);
 
     WorldGenerator generator;
     generator.spawnLevel(*this, level, material, debugMat);
@@ -149,10 +150,9 @@ void MainScene::update(float dt) {
         lastPosition = targetPos;
     }
 
-    float scroll = Input::getMouseScrollOffset().y;
-    if (scroll != 0.0f) {
-        camera.setZoom(glm::max(0.1f, camera.zoom + scroll));
-    }
+    
+    
+    
 
     Scene::update(dt);
 }
@@ -170,14 +170,11 @@ void MainScene::render(Renderer* renderer) {
     float height = static_cast<float>(renderer->getWindow().get_height());
     if (width <= 0.0f || height <= 0.0f) return;
 
-    GLboolean depthEnabled = glIsEnabled(GL_DEPTH_TEST);
-    if (depthEnabled) glDisable(GL_DEPTH_TEST);
+    glClear(GL_DEPTH_BUFFER_BIT);
 
     renderer->beginScene(camera.getView(), camera.getProjection(width, height));
     if (pauseTitle) pauseTitle->render(renderer);
     if (resumeButton) resumeButton->render(renderer);
     if (mainMenuButton) mainMenuButton->render(renderer);
     renderer->render();
-
-    if (depthEnabled) glEnable(GL_DEPTH_TEST);
 }

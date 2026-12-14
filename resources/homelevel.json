@@ -1,10 +1,8 @@
 {
   "levelName": "Home",
   "tileSize": 1.0,
-  "playerSpawn": { "x": 5.0, "y": 3.2 },
+  "playerSpawn": { "x": 5.0, "y": 8.2 },
   "map": [
-    "......................",
-    "......................",
     "....?............!....",
     "...ggg..........nnn...",
     "................www...",
@@ -13,6 +11,11 @@
     "..ggg.............GG..",
     "gggggdd.[=====].ggggGg",
     "dddddddsssssssssddddoo",
-    "ssssssssssssssssssssss"
+    "ssssssSsssssSsssssSSss",
+    "sssssssSsssssSsssssSSs",
+    "ssssssSsssssSsssSsSSss",
+    "sSssssSssssSSssSssSSss",
+    "ssSssssSssssSsSsssssss",
+    "ssSsssSSsSssSSsSsSSSSs"
   ]
 }

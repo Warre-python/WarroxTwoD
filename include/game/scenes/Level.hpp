@@ -40,6 +40,7 @@ struct Level {
                 }
             }
 
+
             map.clear();
             if (j.contains("map") && j.at("map").is_array()) {
                 map = j.at("map").get<std::vector<std::string>>();
@@ -54,5 +55,21 @@ struct Level {
             std::cerr << "Level JSON Error (" << filepath << "): " << e.what() << "\n";
             return false;
         }
+    }
+
+    bool saveToFile(const std::string& filepath) const {
+        std::ofstream file(filepath);
+        if (!file.is_open()) {
+            std::cerr << "Could not open level file for writing: " << filepath << "\n";
+            return false;
+        }
+
+        nlohmann::json j;
+        j["levelName"] = levelName;
+        j["tileSize"] = tileSize;
+        j["playerSpawn"] = { { "x", playerSpawn.x }, { "y", playerSpawn.y } };
+        j["map"] = map;
+        file << j.dump(2) << "\n";
+        return true;
     }
 };

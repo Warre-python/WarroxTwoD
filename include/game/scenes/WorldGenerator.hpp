@@ -76,7 +76,6 @@ public:
         spawnWorld(scene, grid, material, level.tileSize, debugMat);
     }
 
-private:
     static int charToBlockId(char c) {
         switch (c) {
         case '.':

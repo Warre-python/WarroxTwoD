@@ -9,7 +9,7 @@ struct Blocks {
         static constexpr int Grass = 1;
         static constexpr int Stone1 = 2;
         static constexpr int Stone2 = 18;
-        static constexpr int Dirt = 3;
+        static constexpr int Dirt = 17;
         static constexpr int BridgeLeft = 10;
         static constexpr int BridgeMiddle = 11;
         static constexpr int BridgeRight = 12;

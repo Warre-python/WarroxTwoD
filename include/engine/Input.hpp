@@ -2,6 +2,7 @@
 
 #include <glm/vec2.hpp>
 #include <array>
+#include <string>
 
 struct GLFWwindow;
 class Camera;
@@ -30,10 +31,12 @@ public:
 
 	static bool isMouseOver(const glm::vec2& position, const glm::vec2& size, const Camera& camera); // Check of de muis over een rechthoekig gebied is in world space
 	static bool isMouseOver(const AABB& aabb, const Transform& transform, const Camera& camera); // Check of de muis over een AABB collider is in world space
+	static const std::string& getTypedText();
 
 private:
     // GLFW Scroll Callback (moet static zijn voor GLFW)
     static void scrollCallback(GLFWwindow* window, double xoffset, double yoffset);
+    static void charCallback(GLFWwindow* window, unsigned int codepoint);
 
     inline static GLFWwindow* window = nullptr;
 
@@ -47,4 +50,6 @@ private:
     inline static glm::vec2 currentMousePos{ 0.0f, 0.0f };
     inline static glm::vec2 scrollOffset{ 0.0f, 0.0f };
     inline static glm::vec2 scrollOffsetBuffer{ 0.0f, 0.0f }; // Vangt de tussentijdse callback op
+    inline static std::string typedText;
+    inline static std::string typedTextBuffer;
 };
