@@ -9,6 +9,7 @@
 #include <memory>
 #include <glm/glm.hpp>
 #include "engine/Mesh.hpp"
+#include <raudio.h>
 
 class Game {
 public:
@@ -31,4 +32,6 @@ private:
 	Window window;
 	Renderer renderer;
 	SceneManager sceneManager;
+	Music bgMusic{};
+	bool musicLoaded = false;
 };

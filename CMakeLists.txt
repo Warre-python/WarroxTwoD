@@ -9,7 +9,7 @@ set(CMAKE_CXX_STANDARD 17)
 #set this to ON instead of OFF to ship the game!
 #basically this will change the RESOURCES_PATH to be the local path
 #! ! ! ! ! ! 
-set(PRODUCTION_BUILD ON CACHE BOOL "Make this a production build" FORCE)
+set(PRODUCTION_BUILD OFF CACHE BOOL "Make this a production build" FORCE)
 #delete the out folder after changing if visual studio doesn recognize the change!
 
 
@@ -91,7 +91,10 @@ if(MSVC) # If using the VS compiler...
 
 	target_compile_definitions("${CMAKE_PROJECT_NAME}" PUBLIC _CRT_SECURE_NO_WARNINGS)
 
-	set_target_properties("${CMAKE_PROJECT_NAME}" PROPERTIES LINK_FLAGS "/SUBSYSTEM:CONSOLE /ENTRY:mainCRTStartup") #no console
+	target_link_options(${CMAKE_PROJECT_NAME} PRIVATE 
+        "/SUBSYSTEM:WINDOWS" 
+        "/ENTRY:mainCRTStartup"
+    )
 	
 	#set_property(TARGET "${CMAKE_PROJECT_NAME}" PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreadedDebug<$<CONFIG:Debug>:Debug>")
 	#set_property(TARGET "${CMAKE_PROJECT_NAME}" PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Release>:Release>")

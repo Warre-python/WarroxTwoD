@@ -21,12 +21,32 @@ Game::Game()
 }
 
 Game::~Game() {
+    if (musicLoaded) {
+        StopMusicStream(bgMusic);
+        UnloadMusicStream(bgMusic);
+        musicLoaded = false;
+    }
+    if (IsAudioDeviceReady()) {
+        CloseAudioDevice();
+    }
     sceneManager.clear();
     AssetManager::GetInstance().clear();
 }
 
 void Game::init() {
     Settings::load(RESOURCES_PATH "config.json");
+
+    InitAudioDevice();
+    if (IsAudioDeviceReady()) {
+        bgMusic = LoadMusicStream(RESOURCES_PATH "assets/music/time_for_adventure.mp3");
+        if (bgMusic.ctxData != nullptr) {
+            bgMusic.looping = true;
+            SetMusicVolume(bgMusic, 0.5f);
+            PlayMusicStream(bgMusic);
+            musicLoaded = true;
+        }
+    }
+
     sceneManager.setScene(std::make_shared<Menu>());
 }
 void Game::run() {
@@ -59,6 +79,10 @@ void Game::run() {
 }
 
 void Game::update() {
+    if (musicLoaded) {
+        UpdateMusicStream(bgMusic);
+    }
+
     float fps = 1.0f / dt;
 
 	fpsSum += fps;
