@@ -35,4 +35,17 @@ public:
             return false;
         }
     }
+
+    static bool save(const std::string& filepath) {
+        std::ofstream file(filepath);
+        if (!file.is_open()) {
+            std::cerr << "Could not open config file for writing: " << filepath << "\n";
+            return false;
+        }
+
+        nlohmann::json j;
+        j["debug_mode"] = debug_mode;
+        file << j.dump(2) << "\n";
+        return true;
+    }
 };

@@ -5,8 +5,7 @@
 #include "engine/AssetManager.hpp"
 #include <vector>
 #include "engine/GameObject.hpp"
-#include "engine/Scene.hpp"
-#include "game/scenes/MainScene.hpp"
+#include "engine/SceneManager.hpp"
 #include <memory>
 #include <glm/glm.hpp>
 #include "engine/Mesh.hpp"
@@ -31,5 +30,5 @@ private:
 
 	Window window;
 	Renderer renderer;
-	std::shared_ptr<Scene> scene;
+	SceneManager sceneManager;
 };

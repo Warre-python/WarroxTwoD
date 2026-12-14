@@ -1,7 +1,9 @@
+#pragma once
 #include "engine/GameObject.hpp"
 
 #include "engine/Input.hpp"
 #include "engine/AssetManager.hpp"
+#include <functional>
 #include <iostream>
 #include "engine/Text.hpp"
 
@@ -63,7 +65,11 @@ public:
 			
 		}
 		if (Input::isMouseButtonReleased(GLFW_MOUSE_BUTTON_LEFT)) {
+			bool shouldTrigger = isPressed && isHovered && onClick;
 			isPressed = false;
+			if (shouldTrigger) {
+				onClick();
+			}
 		}
 
 		text->update(dt);
@@ -86,11 +92,14 @@ public:
 	void setMainColor(glm::vec4 color) { mainColor = color; }
 	void setHoverColor(glm::vec4 color) { hoverColor = color; }
 	void setClickColor(glm::vec4 color) { clickColor = color; }
+	void setOnClick(std::function<void()> callback) { onClick = std::move(callback); }
+	void setText(const std::string& newText) { text->setText(newText); }
     
 
 private:
     bool isHovered = false;
     bool isPressed = false;
+    std::function<void()> onClick;
 	glm::vec4 mainColor = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
 	glm::vec4 hoverColor = glm::vec4(0.8f, 0.8f, 0.8f, 1.0f);
 	glm::vec4 clickColor = glm::vec4(0.6f, 0.6f, 0.6f, 1.0f);

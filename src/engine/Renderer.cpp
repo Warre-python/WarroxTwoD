@@ -56,5 +56,28 @@ void Renderer::render() {
     }
 
     renderQueue.clear();
+}
+
+void Renderer::renderOverlay(std::shared_ptr<Mesh> mesh, std::shared_ptr<Material> material, const glm::vec4& color) {
+    if (!mesh || !material || !material->shader) return;
+
+    GLboolean depthEnabled = glIsEnabled(GL_DEPTH_TEST);
+    if (depthEnabled) glDisable(GL_DEPTH_TEST);
+
+    material->bind();
+    glm::mat4 identity(1.0f);
+    material->shader->setMat4("model", identity);
+    material->shader->setMat4("view", identity);
+    material->shader->setMat4("projection", identity);
+    material->shader->setVec4("aColor", color);
+
+    mesh->bind();
+    glDrawElements(GL_TRIANGLES, mesh->getIndexCount(), GL_UNSIGNED_INT, 0);
+    mesh->unbind();
+
+    if (depthEnabled) glEnable(GL_DEPTH_TEST);
+}
+
+void Renderer::present() {
     glfwSwapBuffers(glfwGetCurrentContext());
 }

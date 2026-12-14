@@ -35,6 +35,7 @@ private:
 
     bool flipped = false;
     bool lastFlipped = false;
+    bool movementEnabled = true;
 
 public:
     // Aangepaste constructor die optioneel een Scene* meekrijgt
@@ -49,6 +50,9 @@ public:
             currentAnim = name;
         }
     }
+
+    void setMovementEnabled(bool enabled) { movementEnabled = enabled; }
+    bool isMovementEnabled() const { return movementEnabled; }
 
     void applyForce(const glm::vec2& f) {
         force += f;
@@ -75,6 +79,20 @@ public:
     }
 
     void update(float dt) override {
+        if (!movementEnabled) {
+            play("idle");
+            SpriteAnimation& active = animations.at(currentAnim);
+            active.update(dt);
+
+            int frame = active.getCurrentFrame();
+            if ((frame != lastFrame || flipped != lastFlipped) && mesh) {
+                updateTileMeshUVs(*mesh, frame, 8, 8, flipped);
+                lastFrame = frame;
+                lastFlipped = flipped;
+            }
+            return;
+        }
+
         // 1. Apply gravity force downward
         applyForce(glm::vec2(0.0f, gravity * mass));
 

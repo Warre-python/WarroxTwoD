@@ -1,0 +1,53 @@
+#include "game/scenes/SettingsScene.hpp"
+#include "game/scenes/Menu.hpp"
+#include "game/scenes/Button.hpp"
+#include "engine/AssetManager.hpp"
+#include "engine/SceneManager.hpp"
+#include "engine/Settings.hpp"
+#include "engine/Text.hpp"
+
+void SettingsScene::init() {
+	auto& assets = AssetManager::GetInstance();
+	if (!assets.getShader("default")) {
+		assets.addShader("default", RESOURCES_PATH "shaders/default.glsl");
+	}
+
+	camera.setPosition(glm::vec2(0.0f, 0.0f));
+
+	auto title = std::make_shared<Text>(this, "Settings", RESOURCES_PATH "assets/fonts/PixelOperator8-Bold.ttf", 128.0f);
+	title->setColor(glm::vec4(1.0f, 1.0f, 1.0f, 1.0f));
+	title->transform.setScale(glm::vec2(0.3f, 0.3f));
+	addObject(title);
+	glm::vec2 titleCenterOffset(
+		title->collider.offsetX * title->transform.scale.x,
+		title->collider.offsetY * title->transform.scale.y
+	);
+	title->transform.setPosition(glm::vec2(0.0f, 3.5f) - titleCenterOffset);
+
+	auto makeDebugLabel = []() {
+		return std::string("Debug Mode: ") + (Settings::debug_mode ? "ON" : "OFF");
+	};
+
+	auto debugButton = std::make_shared<Button>(this, makeDebugLabel(), RESOURCES_PATH "assets/fonts/PixelOperator8.ttf", 128.0f);
+	debugButton->transform.setPosition(glm::vec2(0.0f, 0.5f));
+	debugButton->transform.setScale(glm::vec2(8.0f, 1.5f));
+	std::weak_ptr<Button> weakDebugBtn = debugButton;
+	debugButton->setOnClick([weakDebugBtn, makeDebugLabel]() {
+		Settings::debug_mode = !Settings::debug_mode;
+		Settings::save(RESOURCES_PATH "config.json");
+		if (auto btn = weakDebugBtn.lock()) {
+			btn->setText(makeDebugLabel());
+		}
+	});
+	addObject(debugButton);
+
+	auto backButton = std::make_shared<Button>(this, "Back", RESOURCES_PATH "assets/fonts/PixelOperator8.ttf", 128.0f);
+	backButton->transform.setPosition(glm::vec2(0.0f, -2.5f));
+	backButton->transform.setScale(glm::vec2(5.0f, 1.3f));
+	backButton->setOnClick([this]() {
+		if (sceneManager && !sceneManager->isTransitioning()) {
+			sceneManager->transitionTo(std::make_shared<Menu>(), 0.5f);
+		}
+	});
+	addObject(backButton);
+}

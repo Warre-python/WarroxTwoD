@@ -28,6 +28,8 @@ public:
     void submit(std::shared_ptr<Mesh> mesh, std::shared_ptr<Material> material, const glm::mat4& transform, const glm::vec4& color = glm::vec4(1.0f));
     
     void render();
+    void renderOverlay(std::shared_ptr<Mesh> mesh, std::shared_ptr<Material> material, const glm::vec4& color);
+    void present();
 
     const Window& getWindow() const { return window; }
 

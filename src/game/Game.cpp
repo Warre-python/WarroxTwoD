@@ -21,14 +21,13 @@ Game::Game()
 }
 
 Game::~Game() {
-    scene.reset();
+    sceneManager.clear();
     AssetManager::GetInstance().clear();
 }
 
 void Game::init() {
     Settings::load(RESOURCES_PATH "config.json");
-    scene = std::make_shared<Menu>();
-    scene->init();
+    sceneManager.setScene(std::make_shared<Menu>());
 }
 void Game::run() {
     
@@ -76,16 +75,13 @@ void Game::update() {
     
     
 
-    if (Input::isKeyDown(GLFW_KEY_ESCAPE)) {
-		window.close();
-    }
-
-    scene->update(dt);
+    sceneManager.update(dt);
 }
 
 void Game::render() {
     renderer.clear();
 
-    scene->render(&renderer);
+    sceneManager.render(&renderer);
+    renderer.present();
 }
 
