@@ -3,9 +3,14 @@
 #include "engine/Input.hpp"
 #include "engine/AssetManager.hpp"
 #include <iostream>
+#include "engine/Text.hpp"
+
 class Button : public GameObject {
 public:
-    Button(Scene* scene = nullptr) : GameObject(nullptr, nullptr, scene) {}
+	Button(Scene* scene = nullptr, std::string textContent = "Button", std::string font = RESOURCES_PATH "assets/fonts/PixelOperator8.ttf", float size = 32.0f) : GameObject(nullptr, nullptr, scene) {
+		text->setText(textContent);
+		text->setFont(font, size);
+	}	
     ~Button() = default;
 
 	void init() override {
@@ -15,6 +20,10 @@ public:
 			AssetManager::GetInstance().addShader("color", RESOURCES_PATH "shaders/color.glsl");
 			shader = AssetManager::GetInstance().getShader("color");
 		}
+		text->transform.setPosition(transform.position);
+		text->setColor(glm::vec4(1.0f, 0.0f, 0.0f, 1.0f));
+		text->transform.setScale(glm::vec2(0.2f, 0.2f));
+		text->init();
 
 		material = std::make_shared<Material>(shader, nullptr);
 
@@ -36,7 +45,11 @@ public:
 	}
 
 	void update(float dt) override {
-
+		glm::vec2 textCenterOffset(
+			text->collider.offsetX * text->transform.scale.x,
+			text->collider.offsetY * text->transform.scale.y
+		);
+		text->transform.setPosition(transform.position - textCenterOffset);
 		// Handle button state changes based on input (hover, click, etc.)
 		if (!parentScene) return;
 
@@ -53,20 +66,36 @@ public:
 			isPressed = false;
 		}
 
+		text->update(dt);
+
 	}
 
 	void render(Renderer* renderer) override {
+
+		text->render(renderer);
+
 		if (!material || !mesh) return;
 		// Set color based on button state
-		glm::vec4 color = isPressed ? glm::vec4(1.0f, 0.0f, 1.0f, 1.0f) : (isHovered ? glm::vec4(0.0f, 1.0f, 0.0f, 1.0f) : glm::vec4(1.0f));
+		glm::vec4 color = isPressed ? clickColor : (isHovered ? hoverColor : mainColor);
 		// Render the mesh with the color
 		renderer->submit(mesh, material, transform.getModelMatrix(), color);
+
+		
 	}
+
+	void setMainColor(glm::vec4 color) { mainColor = color; }
+	void setHoverColor(glm::vec4 color) { hoverColor = color; }
+	void setClickColor(glm::vec4 color) { clickColor = color; }
     
 
 private:
     bool isHovered = false;
     bool isPressed = false;
+	glm::vec4 mainColor = glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
+	glm::vec4 hoverColor = glm::vec4(0.8f, 0.8f, 0.8f, 1.0f);
+	glm::vec4 clickColor = glm::vec4(0.6f, 0.6f, 0.6f, 1.0f);
     std::shared_ptr<Mesh> mesh;
     std::shared_ptr<Material> material;
+
+	std::shared_ptr<Text> text = std::make_shared<Text>(nullptr, "Hello, World!");
 };

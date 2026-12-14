@@ -4,6 +4,7 @@
 class Texture {
 public:
 	Texture(const std::string& filepath);
+	Texture(const unsigned char* rgbaData, int width, int height, const std::string& name = "memory_texture");
 	Texture(const Texture&) = delete;
 	Texture& operator=(const Texture&) = delete;
 	~Texture();

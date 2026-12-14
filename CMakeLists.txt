@@ -84,7 +84,7 @@ else()
 
 endif()
 
-target_sources("${CMAKE_PROJECT_NAME}" PRIVATE ${MY_SOURCES}  "src/engine/GameObject.cpp")
+target_sources("${CMAKE_PROJECT_NAME}" PRIVATE ${MY_SOURCES}  "src/engine/GameObject.cpp" "src/engine/SceneManager.cpp")
 
 
 if(MSVC) # If using the VS compiler...
