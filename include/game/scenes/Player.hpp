@@ -5,6 +5,8 @@
 #include "engine/TileMesh.hpp"
 #include "engine/Renderer.hpp"
 #include "engine/AssetManager.hpp"
+#include "engine/Input.hpp"
+#include "engine/Settings.hpp"
 #include <unordered_map>
 #include <string>
 #include <iostream>
